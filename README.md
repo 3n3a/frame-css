@@ -1,7 +1,7 @@
 # frame-css
 
 A CSS-only package: a reset, design tokens, a responsive app shell, layout primitives,
-typography classes and the [OpenMono](https://github.com/anomalyco/openmono) font.
+component styles (buttons, forms, tables, tags, dialogs), typography classes and the [OpenMono](https://github.com/anomalyco/openmono) font.
 Pairs with [frame-js](https://github.com/3n3a/frame-js), which wires up the mobile sidebar
 and renders pages, but works on its own.
 
@@ -25,9 +25,10 @@ import 'frame-css'
 2. [Reset](#2-reset)
 3. [App shell](#3-app-shell)
 4. [Layout primitives](#4-layout-primitives)
-5. [Typography](#5-typography)
-6. [Utilities](#6-utilities)
-7. [Development](#7-development)
+5. [Components](#5-components)
+6. [Typography](#6-typography)
+7. [Utilities](#7-utilities)
+8. [Development](#8-development)
 
 ### 1. Tokens
 
@@ -45,8 +46,10 @@ globally or on a single element.
 | `--color-muted` | `#6b6b73` | Secondary text |
 | `--color-border` | `#e4e4e7` | Dividers, outlines |
 | `--color-accent` | `#2563eb` | Links, focus ring |
+| `--color-success` / `--color-warn` / `--color-danger` | green / amber / red | Tags, error text, invalid fields |
 | `--space-1` … `--space-8` | `0.25rem` … `2rem` | Spacing scale (1, 2, 3, 4, 6, 8) |
 | `--radius` | `0.5rem` | Corner radius |
+| `--control-height` | `2.25rem` | Height of buttons, inputs and selects |
 | `--header-height` | `3.5rem` | App header height |
 | `--sidebar-width` | `16rem` | Sidebar width on desktop |
 | `--content-max` | `72rem` | `.container` max width |
@@ -149,6 +152,8 @@ Every primitive with a gap reads `--gap`, so spacing can be tuned per element:
 | `.scroll` | `overflow: auto` with `min-height: 0` so it can scroll inside flex/grid |
 | `.card` | Surface background, border, radius, padding |
 
+A `.button` directly inside a `.stack` keeps its own width instead of stretching.
+
 ```html
 <div class="grid" style="--min: 12rem">
   <div class="card">A</div>
@@ -157,7 +162,83 @@ Every primitive with a gap reads `--gap`, so spacing can be tuned per element:
 </div>
 ```
 
-### 5. Typography
+### 5. Components
+
+Styles only. [frame-js](https://github.com/3n3a/frame-js) adds the behaviour (`form()`, `field()`,
+`table()`, `dialog()`) and emits these class names, but plain markup works too.
+
+**Buttons**
+
+| Class | What it does |
+| --- | --- |
+| `.button` | Bordered button (also on `<a>`) |
+| `.button-primary` | Filled with the text colour |
+| `.button-text` | No border or background until hovered |
+| `.button-sm` | Compact |
+| `[aria-busy="true"]` | Shows a spinner before the label |
+| `.spinner` | A standalone spinner (1em) |
+
+**Forms**
+
+```html
+<form class="form">
+  <div class="field">
+    <label for="d">Domain</label>
+    <input id="d" name="domain" required>
+    <p class="field-hint">e.g. example.com</p>
+    <p class="field-error">Domain is required</p>
+  </div>
+  <button class="button button-primary">Search</button>
+</form>
+```
+
+| Class | What it does |
+| --- | --- |
+| `.form` | Fields and buttons in a wrapping row, buttons aligned with the controls; a column below 768px |
+| `.field` | Label, control, hint and error stacked. At least `--field-width` (default `14rem`) wide |
+| `.field-hint` | Muted help text |
+| `.field-error` | Shown only once the control is `:user-invalid` (after the user touched it) |
+| `.input` | The field control look, for a control outside a `.field` |
+| `.segmented` | A `<fieldset>` of radio `<label>`s drawn as joined buttons |
+
+**Tags and text:** `.tag` (muted), `.tag-success`, `.tag-warn`, `.tag-danger`, `.tag-accent`; any colour
+with `style="--tag-color: …"`. `.error` is danger-coloured text.
+
+**Tables**
+
+```html
+<div class="table-block">
+  <div class="table-toolbar"><input class="table-filter" type="search"></div>
+  <div class="table-wrap"><table class="table">…</table></div>
+  <nav class="pagination">…</nav>
+</div>
+```
+
+| Class | What it does |
+| --- | --- |
+| `.table` | Full width, row dividers, muted header, row hover |
+| `.table-kv` | Label/value table: `<th scope="row">` labels are muted and a third wide |
+| `.table-wrap` | Scrolls a wide table sideways |
+| `.table-block` | Toolbar, table and pagination stacked; `aria-busy="true"` dims the table |
+| `.table-toolbar`, `.table-filter` | Row above the table, and its search input |
+| `.table-sort` | Header button; the `<th>`'s `aria-sort` draws ↕ / ↑ / ↓ |
+| `.table-toggle-col`, `.table-toggle` | Narrow column with the expand button |
+| `.table-expanded` | Row under an opened row; its content gets a bordered box |
+| `.table-message` | A muted full-width row (empty, loading) |
+| `.pagination`, `.pagination-status`, `.pagination-size` | Page buttons, `1–20 of 340`, rows-per-page select |
+
+**Dialogs** on a native `<dialog>` opened with `showModal()`:
+
+| Class | What it does |
+| --- | --- |
+| `dialog.drawer` | Panel from the right, `--drawer-width` (default `30rem`) wide, full width below 768px |
+| `dialog.modal` | Centred box, up to `32rem` |
+| `.dialog-header` | Sticky header row (title, spacer, close button) |
+| `.dialog-body` | Padded content |
+
+**Disclosure:** `<details class="disclosure">` gets a muted, clickable `<summary>`.
+
+### 6. Typography
 
 The package ships [OpenMono](https://github.com/anomalyco/openmono) v1.002 (SIL OFL 1.1,
 licence in `src/fonts/openmono/OFL.txt`). It includes the normal width only: all
@@ -180,20 +261,22 @@ To add a width (SemiCondensed … UltraCondensed), copy its WOFF2 files from the
 [release](https://github.com/anomalyco/openmono/releases) into `src/fonts/openmono/` and add
 `@font-face` rules with the matching `font-stretch` (87.5%, 75%, 62.5%, 50%).
 
-### 6. Utilities
+### 7. Utilities
 
 | Class | What it does |
 | --- | --- |
 | `.visually-hidden` | Hidden on screen, still read by screen readers |
 | `.truncate` | Single line with `…` overflow |
 | `.muted` | `--color-muted` text |
+| `.break-all` | Long unbroken strings (hostnames, hashes) wrap anywhere |
+| `.pre-line` | Keeps line breaks in the text, collapses other whitespace |
 | `.hide-mobile` | Hidden below 768px |
 | `.hide-desktop` | Hidden from 768px |
 
 The only breakpoint is **768px**. Media queries can't read CSS variables, so to change it,
 search `src/style.css` for `768px` / `767px` (and pass the same value to frame-js's `sidebar()`).
 
-### 7. Development
+### 8. Development
 
 ```sh
 npm install

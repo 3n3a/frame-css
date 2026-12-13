@@ -14,6 +14,10 @@
   --color-muted: #6b6b73;
   --color-border: #e4e4e7;
   --color-accent: #2563eb;
+  /* Status colours: tags, errors, positive/negative states */
+  --color-success: #15803d;
+  --color-warn: #b45309;
+  --color-danger: #dc2626;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -23,6 +27,8 @@
   --space-8: 2rem;
 
   --radius: 0.5rem;
+  /* Height of buttons, inputs and selects */
+  --control-height: 2.25rem;
 
   --header-height: 3.5rem;
   --sidebar-width: 16rem;
@@ -39,6 +45,9 @@
     --color-muted: #9a9aa3;
     --color-border: #2c2c32;
     --color-accent: #60a5fa;
+    --color-success: #4ade80;
+    --color-warn: #fbbf24;
+    --color-danger: #f87171;
   }
 }
 
@@ -376,6 +385,11 @@ pre {
   gap: var(--gap, var(--space-4));
 }
 
+/* Buttons and links styled as buttons keep their own width in a stack */
+.stack > .button {
+  align-self: flex-start;
+}
+
 /* Horizontal group that wraps */
 .cluster {
   display: flex;
@@ -423,6 +437,482 @@ pre {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
+}
+
+/* ==========================================================================
+   Components
+   --------------------------------------------------------------------------
+   Styles only. Behaviour for forms, tables and dialogs: frame-js
+   (form(), field(), table(), dialog()), which emit these class names.
+   ========================================================================== */
+
+/* Buttons: <button class="button">, <a class="button">
+   .button-primary filled, .button-text borderless, .button-sm compact.
+   aria-busy="true" shows a spinner. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: var(--space-1) var(--space-3);
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.button:hover:not(:disabled) {
+  background: var(--color-surface);
+}
+
+.button-primary {
+  color: var(--color-bg);
+  background: var(--color-text);
+  border-color: var(--color-text);
+}
+
+.button-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-text) 85%, var(--color-bg));
+}
+
+.button-text {
+  background: transparent;
+  border-color: transparent;
+}
+
+.button-text:hover:not(:disabled) {
+  background: var(--color-surface);
+}
+
+.button-sm {
+  min-height: calc(var(--control-height) - 0.5rem);
+  padding: 0 var(--space-2);
+  font-size: 0.875rem;
+}
+
+.button:disabled {
+  opacity: 0.5;
+}
+
+.button[aria-busy='true']::before,
+.spinner {
+  content: '';
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: frame-spin 0.7s linear infinite;
+}
+
+@keyframes frame-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* Forms:
+   <form class="form">
+     <div class="field">
+       <label for="x">Label</label> <input id="x"> <p class="field-hint">…</p> <p class="field-error">…</p>
+     </div>
+     <button class="button button-primary">Submit</button>
+   </form>
+   .form lays fields out in a wrapping row, bottom-aligned with its buttons. */
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--gap, var(--space-4));
+}
+
+.form > .button,
+.form > .form-actions {
+  /* line up with the controls, below the labels */
+  margin-top: calc(0.875rem * 1.5 + var(--space-1));
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: min(100%, var(--field-width, 14rem));
+}
+
+.field > label {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.field input:not([type='checkbox'], [type='radio']),
+.field select,
+.field textarea,
+.input {
+  width: 100%;
+  min-height: var(--control-height);
+  padding: var(--space-1) var(--space-3);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.field textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+.field :is(input, select, textarea):hover,
+.input:hover {
+  border-color: var(--color-muted);
+}
+
+.field :is(input, select, textarea):focus-visible,
+.input:focus-visible {
+  outline-offset: 0;
+  border-color: var(--color-accent);
+}
+
+.field :is(input, select, textarea):user-invalid {
+  border-color: var(--color-danger);
+}
+
+.field-hint,
+.field-error {
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+}
+
+.field-error {
+  display: none;
+  color: var(--color-danger);
+}
+
+.field:has(:user-invalid) .field-error {
+  display: block;
+}
+
+@media (max-width: 767px) {
+  .form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .form > .button,
+  .form > .form-actions {
+    margin-top: 0;
+  }
+}
+
+/* Segmented control: radios drawn as joined buttons
+   <fieldset class="segmented"><legend class="visually-hidden">…</legend>
+     <label><input type="radio" name="f" value="a" checked> A</label> …
+   </fieldset> */
+.segmented {
+  display: inline-flex;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.segmented label {
+  position: relative;
+  padding: var(--space-1) var(--space-3);
+  font-size: 0.875rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.segmented label + label {
+  border-inline-start: 1px solid var(--color-border);
+}
+
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segmented label:hover {
+  background: var(--color-surface);
+}
+
+.segmented label:has(:checked) {
+  color: var(--color-bg);
+  background: var(--color-text);
+}
+
+.segmented label:has(:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+/* Tags: <span class="tag tag-success">resolves</span> */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--space-2);
+  max-width: 100%;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  color: var(--tag-color, var(--color-muted));
+  background: color-mix(in srgb, var(--tag-color, var(--color-muted)) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tag-color, var(--color-muted)) 35%, transparent);
+  border-radius: var(--radius);
+}
+
+.tag-success { --tag-color: var(--color-success); }
+.tag-warn { --tag-color: var(--color-warn); }
+.tag-danger { --tag-color: var(--color-danger); }
+.tag-accent { --tag-color: var(--color-accent); }
+
+/* Danger text, for error messages */
+.error {
+  color: var(--color-danger);
+}
+
+/* Tables:
+   <div class="table-block">
+     <div class="table-toolbar">…</div>
+     <div class="table-wrap"><table class="table">…</table></div>
+     <nav class="pagination">…</nav>
+   </div>
+   .table-kv: label/value table (first column muted, no header). */
+.table-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.table-block[aria-busy='true'] .table-wrap {
+  opacity: 0.6;
+}
+
+.table-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.table-filter {
+  flex: 1 1 14rem;
+  max-width: 24rem;
+  min-height: var(--control-height);
+  padding: var(--space-1) var(--space-3);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.table-wrap {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+
+.table {
+  width: 100%;
+  font-size: 0.9375rem;
+}
+
+.table caption {
+  text-align: start;
+}
+
+.table th,
+.table td {
+  padding: var(--space-2) var(--space-3);
+  text-align: start;
+  vertical-align: top;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.table thead th {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-muted);
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+.table tbody tr:not(.table-expanded, .table-message):hover {
+  background: var(--color-surface);
+}
+
+.table-sort {
+  display: inline-flex;
+  gap: var(--space-1);
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+}
+
+.table-sort::after {
+  content: '↕';
+  opacity: 0.4;
+}
+
+th[aria-sort='ascending'] .table-sort::after {
+  content: '↑';
+  opacity: 1;
+}
+
+th[aria-sort='descending'] .table-sort::after {
+  content: '↓';
+  opacity: 1;
+}
+
+th[aria-sort]:is([aria-sort='ascending'], [aria-sort='descending']) {
+  color: var(--color-text);
+}
+
+.table-toggle-col {
+  width: 1%;
+  padding-inline-end: 0 !important;
+}
+
+.table .table-toggle {
+  min-width: 1.75rem;
+}
+
+.table tr.is-expanded > * {
+  border-bottom-color: transparent;
+}
+
+.table-expanded > td {
+  padding: 0 var(--space-3) var(--space-4);
+}
+
+.table-expanded > td > * {
+  padding: var(--space-3);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.table-message td {
+  color: var(--color-muted);
+}
+
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.table-kv th[scope='row'] {
+  width: 33%;
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.pagination-status {
+  padding-inline: var(--space-2);
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.pagination-size {
+  margin-inline-start: auto;
+  min-height: calc(var(--control-height) - 0.5rem);
+  padding: 0 var(--space-2);
+  font-size: 0.875rem;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+/* Dialogs on a native <dialog> (frame-js dialog() opens it with showModal()):
+   dialog.modal  centred box
+   dialog.drawer side panel from the right, full width below 768px
+   Inside: .dialog-header (title + [data-close] button) and .dialog-body. */
+dialog.modal,
+dialog.drawer {
+  padding: 0;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+}
+
+dialog.modal {
+  width: min(32rem, calc(100vw - 2 * var(--space-4)));
+  margin: auto;
+  border-radius: var(--radius);
+}
+
+dialog.drawer {
+  width: 100%;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0 0 0 auto;
+  border-block: 0;
+  border-inline-end: 0;
+}
+
+dialog.drawer[open] {
+  animation: frame-drawer-in 0.2s ease;
+}
+
+@keyframes frame-drawer-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+dialog.modal::backdrop,
+dialog.drawer::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+
+.dialog-header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--header-height);
+  padding-inline: var(--space-4);
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.dialog-body {
+  padding: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  dialog.drawer {
+    width: var(--drawer-width, 30rem);
+  }
+}
+
+/* Disclosure: <details class="disclosure"><summary>…</summary>…</details> */
+.disclosure > summary {
+  cursor: pointer;
+  color: var(--color-muted);
+}
+
+.disclosure[open] > summary {
+  margin-bottom: var(--space-3);
 }
 
 /* ==========================================================================
@@ -489,6 +979,16 @@ pre {
 
 .muted {
   color: var(--color-muted);
+}
+
+/* Long unbroken strings (hostnames, hashes) wrap anywhere instead of overflowing */
+.break-all {
+  overflow-wrap: anywhere;
+}
+
+/* Keep the text's line breaks, collapse other whitespace (addresses, plain-text answers) */
+.pre-line {
+  white-space: pre-line;
 }
 
 @media (max-width: 767px) {

@@ -1,6 +1,6 @@
 {
   "name": "frame-css",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "CSS reset, tokens, app shell and layout classes",
   "type": "module",
   "main": "./dist/frame-css.css",
