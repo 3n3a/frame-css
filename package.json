@@ -25,10 +25,24 @@
     "build": "vite build",
     "prepare": "npm run build"
   },
-  "author": "",
+  "author": "3n3a",
   "license": "ISC",
   "devDependencies": {
     "vite": "^8.4.2"
   },
-  "types": "./index.d.ts"
+  "types": "./index.d.ts",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/3n3a/frame-css.git"
+  },
+  "homepage": "https://github.com/3n3a/frame-css#readme",
+  "bugs": {
+    "url": "https://github.com/3n3a/frame-css/issues"
+  },
+  "keywords": [
+    "css",
+    "reset",
+    "layout",
+    "design-tokens"
+  ]
 }
